@@ -1,11 +1,5 @@
 
 
-
-
-
-
-
-
 package main
 
 import (
@@ -181,8 +175,6 @@ func (c *checker) apply(r *kgo.Record) {
 	c.charges[e.ChargeID] = e
 	c.sums[e.AccountID] += e.Amount
 }
-
-
 
 func (c *checker) caughtUp(ctx context.Context) error {
 	ends, err := c.admin.ListEndOffsets(ctx, c.topic)

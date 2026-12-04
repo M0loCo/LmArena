@@ -122,6 +122,9 @@ func (s *Store) Charge(ctx context.Context, key, accountID string, amount int64)
 	if err != nil {
 		return ChargeResult{}, false, fmt.Errorf("encode outbox event: %w", err)
 	}
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(3000002)"); err != nil {
+		return ChargeResult{}, false, fmt.Errorf("lock outbox order: %w", err)
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO outbox (charge_id, account_id, payload, created_at)
 		VALUES ($1, $2, $3, $4)`, chargeID, accountID, string(payload), createdAt); err != nil {
 		return ChargeResult{}, false, fmt.Errorf("save outbox event: %w", err)

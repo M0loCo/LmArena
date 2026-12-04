@@ -1,8 +1,5 @@
 
 
-
-
-
 package broker
 
 import (
@@ -13,12 +10,9 @@ import (
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
-
 type Client struct {
 	cl *kgo.Client
 }
-
-
 
 func New(brokers []string, topic string) (*Client, error) {
 	cl, err := kgo.NewClient(
@@ -27,9 +21,6 @@ func New(brokers []string, topic string) (*Client, error) {
 		kgo.AllowAutoTopicCreation(),
 		kgo.RequiredAcks(kgo.AllISRAcks()),
 		kgo.ProducerLinger(0),
-
-
-
 
 		kgo.MaxBufferedRecords(1),
 		kgo.RecordDeliveryTimeout(10*time.Second),
@@ -40,17 +31,9 @@ func New(brokers []string, topic string) (*Client, error) {
 	return &Client{cl: cl}, nil
 }
 
-
-
-
-
-
-
-
 func (c *Client) Publish(ctx context.Context, key string, value []byte) error {
 	rec := &kgo.Record{Key: []byte(key), Value: value}
 	done := make(chan error, 1)
-
 
 	c.cl.Produce(ctx, rec, func(_ *kgo.Record, err error) { done <- err })
 	select {
@@ -63,7 +46,6 @@ func (c *Client) Publish(ctx context.Context, key string, value []byte) error {
 		return fmt.Errorf("публикация: подтверждения нет: %w", ctx.Err())
 	}
 }
-
 
 func (c *Client) Close() {
 	c.cl.Close()

@@ -1,9 +1,5 @@
 
 
-
-
-
-
 package main
 
 import (
@@ -19,8 +15,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 )
-
-
 
 const lockKey = 3_000_001
 
@@ -79,8 +73,6 @@ func run() error {
 	return nil
 }
 
-
-
 func connect(ctx context.Context, dsn string) (*pgx.Conn, error) {
 	for {
 		conn, err := pgx.Connect(ctx, dsn)
@@ -122,8 +114,6 @@ func apply(ctx context.Context, conn *pgx.Conn, path string) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
-
-
 
 	if _, err := tx.Exec(ctx, string(body)); err != nil {
 		return fmt.Errorf("%s: %w", name, err)
