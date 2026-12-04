@@ -1,4 +1,3 @@
-// Package config читает и проверяет конфигурацию сервиса из переменных окружения.
 package config
 
 import (
@@ -11,7 +10,6 @@ import (
 	"strings"
 )
 
-// Config содержит все настройки HTTP-сервиса.
 type Config struct {
 	HTTPAddr  string
 	BaseURL   string
@@ -19,13 +17,10 @@ type Config struct {
 	LogLevel  slog.Level
 }
 
-// Load читает настройки из окружения процесса.
 func Load() (Config, error) {
 	return LoadFrom(os.LookupEnv)
 }
 
-// LoadFrom читает и валидирует конфигурацию с помощью lookup. Функция выделена
-// отдельно, чтобы тестировать конфигурацию, не меняя глобальное окружение.
 func LoadFrom(lookup func(string) (string, bool)) (Config, error) {
 	addr := valueOrDefault(lookup, "HTTP_ADDR", ":8080")
 	if err := validateHTTPAddr(addr); err != nil {
