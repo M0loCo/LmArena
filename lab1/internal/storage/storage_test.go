@@ -103,4 +103,3 @@ func TestConcurrentSaveSameCodeHasSingleWinner(t *testing.T) {
 		t.Fatalf("сохранён неизвестный URL: %q", got)
 	}
 }
-}

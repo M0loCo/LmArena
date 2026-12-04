@@ -1,4 +1,3 @@
-// Команда shortener — сервис сокращения ссылок.
 package main
 
 import (

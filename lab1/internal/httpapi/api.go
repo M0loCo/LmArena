@@ -1,4 +1,3 @@
-// Package httpapi содержит HTTP-маршруты и обработчики сокращателя ссылок.
 package httpapi
 
 import (
@@ -36,7 +35,6 @@ type errorResponse struct {
 	Error string `json:"error"`
 }
 
-// NewHandler создаёт HTTP-обработчик с маршрутами POST /links и GET /r/{code}.
 func NewHandler(store storage.Storage, baseURL string, codeLength int, logger *slog.Logger) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
