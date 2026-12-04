@@ -205,7 +205,7 @@ func (c *httpClient) request(ctx context.Context, city string) (Forecast, error)
 	if err != nil {
 		return Forecast{}, unavailable(err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 
 	switch {
 	case response.StatusCode == http.StatusNotFound:
@@ -228,7 +228,7 @@ func (c *httpClient) request(ctx context.Context, city string) (Forecast, error)
 }
 
 func unavailable(err error) error {
-	return fmt.Errorf("%w: %v", ErrUnavailable, err)
+	return fmt.Errorf("%w: %w", ErrUnavailable, err)
 }
 
 func waitContext(ctx context.Context, delay time.Duration) error {
