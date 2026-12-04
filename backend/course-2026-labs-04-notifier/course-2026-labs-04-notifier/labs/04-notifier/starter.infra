@@ -1,0 +1,16 @@
+# Файлы, которые сопровождает курс. Всё, чего здесь нет, — работа студента.
+#
+# Шлюз, генератор событий, сверка и клиент брокера — инструменты проверки,
+# а не задание. В пайплайне курса они подменяются копиями курса.
+
+go.mod
+go.sum
+Makefile
+Dockerfile
+Dockerfile.tools
+docker-compose.yml
+.golangci.yml
+cmd/gateway/main.go
+cmd/generator/main.go
+cmd/checker/main.go
+internal/broker/broker.go
