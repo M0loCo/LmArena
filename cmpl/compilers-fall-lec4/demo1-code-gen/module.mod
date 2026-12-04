@@ -1,4 +1,0 @@
-MODULE example;
-
-END example.
-
