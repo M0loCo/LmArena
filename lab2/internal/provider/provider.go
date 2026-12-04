@@ -228,7 +228,7 @@ func (c *httpClient) request(ctx context.Context, city string) (Forecast, error)
 }
 
 func unavailable(err error) error {
-	return fmt.Errorf("%w: %v", ErrUnavailable, err)
+	return fmt.Errorf("%w: %w", ErrUnavailable, err)
 }
 
 func waitContext(ctx context.Context, delay time.Duration) error {
