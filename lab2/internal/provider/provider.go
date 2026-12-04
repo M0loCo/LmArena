@@ -205,7 +205,7 @@ func (c *httpClient) request(ctx context.Context, city string) (Forecast, error)
 	if err != nil {
 		return Forecast{}, unavailable(err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 
 	switch {
 	case response.StatusCode == http.StatusNotFound:
