@@ -11,11 +11,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"billing/internal/billing"
 	"billing/internal/broker"
 	"billing/internal/config"
 	"billing/internal/storage"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
