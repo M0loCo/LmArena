@@ -19,12 +19,17 @@ namespace ValeraApi.Services
             return await _context.Valeras.ToListAsync();
         }
 
+        public async Task<List<Valera>> GetMineAsync(int userId)
+        {
+            return await _context.Valeras.Where(v => v.UserId == userId).ToListAsync();
+        }
+
         public async Task<Valera?> GetByIdAsync(int id)
         {
             return await _context.Valeras.FindAsync(id);
         }
 
-        public async Task<Valera> CreateAsync(CreateValeraDto dto)
+        public async Task<Valera> CreateAsync(CreateValeraDto dto, int userId)
         {
             var valera = Valera.Create(
                 dto.Name.Trim(),
@@ -33,8 +38,25 @@ namespace ValeraApi.Services
                 dto.Cheerfulness,
                 dto.Fatigue,
                 dto.Money);
+            valera.UserId = userId;
 
             _context.Valeras.Add(valera);
+            await _context.SaveChangesAsync();
+            return valera;
+        }
+
+        public async Task<Valera?> UpdateAsync(int id, CreateValeraDto dto)
+        {
+            var valera = await _context.Valeras.FindAsync(id);
+            if (valera == null) return null;
+
+            valera.Update(
+                dto.Name.Trim(),
+                dto.Health,
+                dto.Mana,
+                dto.Cheerfulness,
+                dto.Fatigue,
+                dto.Money);
             await _context.SaveChangesAsync();
             return valera;
         }

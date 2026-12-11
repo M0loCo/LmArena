@@ -1,6 +1,30 @@
 @ValeraApi_HostAddress = http://localhost:5017
 
-GET {{ValeraApi_HostAddress}}/weatherforecast/
+POST {{ValeraApi_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "username": "valera"
+}
+
+###
+
+POST {{ValeraApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+
+###
+
+@token = paste_token_here
+
+GET {{ValeraApi_HostAddress}}/api/valera/my
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
