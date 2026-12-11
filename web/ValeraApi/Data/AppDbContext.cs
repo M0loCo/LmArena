@@ -10,5 +10,6 @@ namespace ValeraApi.Data
         }
 
         public DbSet<Valera> Valeras { get; set; }
+        public DbSet<User> Users { get; set; }
     }
 }

@@ -9,6 +9,7 @@ namespace ValeraApi.Models
         public int Cheerfulness { get; private set; } = 0;
         public int Fatigue { get; private set; } = 0;
         public decimal Money { get; private set; } = 0;
+        public int UserId { get; set; }
 
         public static Valera Create(string name, int health, int mana, int cheerfulness, int fatigue, decimal money)
         {
@@ -23,6 +24,17 @@ namespace ValeraApi.Models
             };
             v.Normalize();
             return v;
+        }
+
+        public void Update(string name, int health, int mana, int cheerfulness, int fatigue, decimal money)
+        {
+            Name = name;
+            Health = health;
+            Mana = mana;
+            Cheerfulness = cheerfulness;
+            Fatigue = fatigue;
+            Money = money;
+            Normalize();
         }
 
         private int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));

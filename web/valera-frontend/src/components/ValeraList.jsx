@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { create, getAll, remove } from '../api'
-import { displayName, formatMoney } from '../format'
+import { create, getAll, getMine, remove } from '../api'
+import { isAdmin } from '../auth'
 
 const EMPTY_FORM = { name: '', health: 100, mana: 0, cheerfulness: 0, fatigue: 0, money: 0 }
 
@@ -15,6 +15,8 @@ const FIELDS = [
 
 export default function ValeraList() {
   const navigate = useNavigate()
+  const admin = isAdmin()
+  const [scope, setScope] = useState(admin ? 'all' : 'mine')
   const [valeras, setValeras] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -26,9 +28,14 @@ export default function ValeraList() {
 
   async function load() {
     try {
-      setValeras(await getAll())
+      const list = scope === 'all' && admin ? await getAll() : await getMine()
+      setValeras(list)
       setError('')
     } catch (e) {
+      if (e.status === 401) {
+        navigate('/login')
+        return
+      }
       setError(e.message)
     } finally {
       setLoading(false)
@@ -37,12 +44,10 @@ export default function ValeraList() {
 
   useEffect(() => {
     load()
-  }, [])
+  }, [scope])
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return valeras.filter((v) => (v.name || '').toLowerCase().includes(q))
-  }, [valeras, search])
+  const q = search.trim().toLowerCase()
+  const filtered = valeras.filter((v) => (v.name || '').toLowerCase().includes(q))
 
   function openForm() {
     setForm(EMPTY_FORM)
@@ -53,25 +58,23 @@ export default function ValeraList() {
   async function handleSubmit(e) {
     e.preventDefault()
     setFormError('')
-
-    if (!form.name.trim()) return setFormError('Введите имя')
-
-    const payload = { name: form.name.trim() }
-    for (const f of FIELDS) {
-      const raw = form[f.key]
-      const n = Number(raw)
-      if (raw === '' || Number.isNaN(n)) return setFormError(`${f.label}: введите число`)
-      if (f.min !== null && (!Number.isInteger(n) || n < f.min || n > f.max))
-        return setFormError(`${f.label}: целое число от ${f.min} до ${f.max}`)
-      payload[f.key] = n
-    }
-
     setSaving(true)
     try {
-      await create(payload)
+      await create({
+        name: form.name,
+        health: Number(form.health),
+        mana: Number(form.mana),
+        cheerfulness: Number(form.cheerfulness),
+        fatigue: Number(form.fatigue),
+        money: Number(form.money),
+      })
       setShowForm(false)
       await load()
     } catch (err) {
+      if (err.status === 401) {
+        navigate('/login')
+        return
+      }
       setFormError(err.message)
     } finally {
       setSaving(false)
@@ -80,11 +83,14 @@ export default function ValeraList() {
 
   async function handleDelete(e, v) {
     e.stopPropagation()
-    if (!window.confirm(`Удалить «${displayName(v)}»?`)) return
     try {
       await remove(v.id)
       await load()
     } catch (err) {
+      if (err.status === 401) {
+        navigate('/login')
+        return
+      }
       setError(err.message)
     }
   }
@@ -92,13 +98,31 @@ export default function ValeraList() {
   return (
     <>
       <div className="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
-        <h2 className="m-0">Список Валер</h2>
-        <button className="btn btn-success" onClick={openForm}>➕ Создать Валеру</button>
+        <div className="d-flex align-items-center gap-3">
+          <h2 className="m-0">Список Валер</h2>
+          {admin && (
+            <div className="btn-group">
+              <button
+                className={`btn btn-outline-secondary btn-sm ${scope === 'mine' ? 'active' : ''}`}
+                onClick={() => setScope('mine')}
+              >
+                Мои
+              </button>
+              <button
+                className={`btn btn-outline-secondary btn-sm ${scope === 'all' ? 'active' : ''}`}
+                onClick={() => setScope('all')}
+              >
+                Все
+              </button>
+            </div>
+          )}
+        </div>
+        <button className="btn btn-success" onClick={openForm}>Создать Валеру</button>
       </div>
 
       <input
         className="form-control mb-4"
-        placeholder="🔍 Поиск по имени..."
+        placeholder="Поиск по имени..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -109,7 +133,7 @@ export default function ValeraList() {
         <div className="text-center py-5"><div className="spinner-border" /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center text-muted py-5">
-          {valeras.length === 0 ? 'Валер пока нет — создай первого!' : 'Ничего не найдено'}
+          {valeras.length === 0 ? 'Валер пока нет' : 'Ничего не найдено'}
         </div>
       ) : (
         <div className="row g-3">
@@ -121,27 +145,14 @@ export default function ValeraList() {
                 style={{ cursor: 'pointer' }}
                 onClick={() => navigate(`/valera/${v.id}`)}
               >
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-start">
-                    <h5 className={`card-title ${v.name ? '' : 'text-muted fst-italic'}`}>
-                      {displayName(v)}
-                    </h5>
-                    <button
-                      className="btn btn-sm btn-outline-danger"
-                      title="Удалить"
-                      onClick={(e) => handleDelete(e, v)}
-                    >
-                      🗑
-                    </button>
-                  </div>
-                  <div className="d-flex flex-wrap gap-2 mt-2">
-                    <span className="badge text-bg-success">❤️ {v.health}</span>
-                    <span className="badge text-bg-info">🍷 {v.mana}</span>
-                    <span className="badge text-bg-warning">🥱 {v.fatigue}</span>
-                    <span className={`badge ${v.money < 0 ? 'text-bg-danger' : 'text-bg-secondary'}`}>
-                      💰 {formatMoney(v.money)}
-                    </span>
-                  </div>
+                <div className="card-body d-flex justify-content-between align-items-center">
+                  <h5 className="card-title m-0">{v.name || 'Без имени'}</h5>
+                  <button
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={(e) => handleDelete(e, v)}
+                  >
+                    Удалить
+                  </button>
                 </div>
               </div>
             </div>
@@ -174,10 +185,7 @@ export default function ValeraList() {
                 <div className="row g-3">
                   {FIELDS.map((f) => (
                     <div className="col-6" key={f.key}>
-                      <label className="form-label">
-                        {f.label}
-                        {f.min !== null && <span className="text-muted small"> ({f.min}…{f.max})</span>}
-                      </label>
+                      <label className="form-label">{f.label}</label>
                       <input
                         type="number"
                         className="form-control"
