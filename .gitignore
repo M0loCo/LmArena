@@ -2,7 +2,10 @@ node_modules/
 dist/
 bin/
 obj/
+TestResults/
 *.db
 *.db-shm
 *.db-wal
+*.user
 .vs/
+.idea/
