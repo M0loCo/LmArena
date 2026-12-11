@@ -43,7 +43,7 @@ namespace ValeraApi.Controllers
             User.IsInRole("Admin") ||
             (CurrentUserId.HasValue && valera.UserId == CurrentUserId.Value);
 
-        private async Task<IActionResult?> CheckAccess(int id)
+        private async Task<ActionResult?> CheckAccess(int id)
         {
             var valera = await _service.GetByIdAsync(id);
             if (valera == null) return NotFound();
